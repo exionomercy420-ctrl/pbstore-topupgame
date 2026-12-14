@@ -223,6 +223,38 @@ const GAMES = [
   ]}
 ];
 
+
+// Kategori katalog dan daftar game yang sedang disiapkan.
+// Game berstatus soon sengaja tidak memiliki harga/checkout sampai paket resmi tersedia.
+const GAME_CATEGORIES = {
+  roblox:"rpg", ff:"battle", pubgm:"battle", undawn:"rpg", ml:"moba",
+  zepeto:"rpg", genshin:"rpg"
+};
+GAMES.forEach(g => { g.category = GAME_CATEGORIES[g.id] || "other"; g.status = "available"; });
+GAMES.push(
+  {id:"codm",name:"Call of Duty Mobile",category:"battle",status:"soon",icon:"🎯"},
+  {id:"hok",name:"Honor of Kings",category:"moba",status:"soon",icon:"⚔️"},
+  {id:"valorant",name:"Valorant",category:"battle",status:"soon",icon:"🎯"},
+  {id:"delta-force",name:"Delta Force",category:"battle",status:"soon",icon:"🪖"},
+  {id:"arena-breakout",name:"Arena Breakout",category:"battle",status:"soon",icon:"🔫"},
+  {id:"wuthering-waves",name:"Wuthering Waves",category:"rpg",status:"soon",icon:"🌊"},
+  {id:"hsr",name:"Honkai: Star Rail",category:"rpg",status:"soon",icon:"🚄"},
+  {id:"zzz",name:"Zenless Zone Zero",category:"rpg",status:"soon",icon:"⚡"},
+  {id:"fc-mobile",name:"EA SPORTS FC Mobile",category:"sports",status:"soon",icon:"⚽"},
+  {id:"efootball",name:"eFootball",category:"sports",status:"soon",icon:"⚽"},
+  {id:"clash-of-clans",name:"Clash of Clans",category:"strategy",status:"soon",icon:"🏰"},
+  {id:"clash-royale",name:"Clash Royale",category:"strategy",status:"soon",icon:"👑"},
+  {id:"stumble-guys",name:"Stumble Guys",category:"sports",status:"soon",icon:"🏃"},
+  {id:"lifeafter",name:"LifeAfter",category:"rpg",status:"soon",icon:"🧟"},
+  {id:"identity-v",name:"Identity V",category:"rpg",status:"soon",icon:"🎭"},
+  {id:"super-sus",name:"Super Sus",category:"strategy",status:"soon",icon:"🕵️"}
+);
+const FAVORITES_KEY = "pbstore_game_favorites_v1";
+let favoriteGames = new Set();
+try { favoriteGames = new Set(JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]")); } catch (_) {}
+let activeGameFilter = "all";
+let activeGameStatus = "all";
+
 const PAYMENTS = [
   {id:"gopay", name:"GoPay", logo:"aset/gopay.jpeg"},
   {id:"dana", name:"Dana", logo:"aset/dana.jpeg"},
@@ -267,39 +299,77 @@ function goBanner(i){
 }
 function resetBannerInterval(){ clearInterval(bannerTimer); bannerTimer = setInterval(()=> goBanner(bannerIdx+1), 3000); }
 
-/* ===== Render games ===== */
+/* ===== Render + filter + favorites ===== */
 let currentGame = null, chosenPrice = null, chosenPayment = null;
-function renderGames(list = GAMES){
+function getFilteredGames(){
+  const q = ($("#searchInput")?.value || "").trim().toLowerCase();
+  return GAMES.filter(g => {
+    const matchesQuery = !q || g.name.toLowerCase().includes(q);
+    const matchesCategory = activeGameFilter === "all" ||
+      (activeGameFilter === "favorites" ? favoriteGames.has(g.id) : g.category === activeGameFilter);
+    const matchesStatus = activeGameStatus === "all" || g.status === activeGameStatus;
+    return matchesQuery && matchesCategory && matchesStatus;
+  });
+}
+function saveFavorites(){
+  try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favoriteGames])); } catch (_) {}
+}
+function renderGames(){
   const root = $("#gameList");
   if(!root) return;
-  root.innerHTML = list.map(g => `
-    <div class="card-game" data-id="${g.id}" role="button" tabindex="0">
-      <img src="${g.img}" alt="${g.name}" onerror="this.style.opacity=.25">
-      <div class="gname">${g.name}</div>
-      <div class="small" style="color:var(--muted)">Top-up cepat & aman</div>
-      <div style="margin-top:12px"><button class="btn-primary buy-inline" data-id="${g.id}">Beli</button></div>
-    </div>
-  `).join('');
-  $$(".card-game").forEach(card=>{
-    card.addEventListener("click", (e)=>{
-      if(e.target && e.target.classList.contains('buy-inline')) return;
+  const list = getFilteredGames();
+  const count = $("#catalogCount");
+  if(count) count.textContent = list.length + " game";
+  const empty = $("#emptyGames");
+  if(empty) empty.hidden = list.length > 0;
+  root.innerHTML = list.map(g => {
+    const isSoon = g.status === "soon";
+    const isFav = favoriteGames.has(g.id);
+    return `
+      <article class="card-game ${isSoon ? "is-coming" : ""}" data-id="${g.id}">
+        <button class="favorite-btn ${isFav ? "is-favorite" : ""}" data-favorite="${g.id}" type="button" aria-label="${isFav ? "Hapus dari" : "Tambah ke"} favorit" aria-pressed="${isFav}"><i class="fa-${isFav ? "solid" : "regular"} fa-heart"></i></button>
+        <div class="game-art">
+          ${g.img ? `<img src="${g.img}" alt="${g.name}" loading="lazy" onerror="this.style.opacity=.25">` : `<span class="game-placeholder" aria-hidden="true">${g.icon || "🎮"}</span>`}
+          ${isSoon ? '<span class="game-status soon">Segera Hadir</span>' : '<span class="game-status live">Tersedia</span>'}
+        </div>
+        <div class="gname">${g.name}</div>
+        <div class="game-category">${({moba:"MOBA",battle:"Battle Royale",rpg:"RPG",sports:"Sports",strategy:"Strategi",other:"Game"})[g.category] || "Game"}</div>
+        <button class="${isSoon ? "coming-btn" : "btn-primary buy-inline"}" data-id="${g.id}" type="button" ${isSoon ? "disabled" : ""}>${isSoon ? "Segera Hadir" : 'Top Up <i class="fa-solid fa-arrow-right"></i>'}</button>
+      </article>`;
+  }).join("");
+  root.querySelectorAll(".favorite-btn").forEach(btn => btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const id = btn.dataset.favorite;
+    favoriteGames.has(id) ? favoriteGames.delete(id) : favoriteGames.add(id);
+    saveFavorites();
+    renderGames();
+  }));
+  root.querySelectorAll(".card-game:not(.is-coming)").forEach(card => {
+    card.addEventListener("click", e => {
+      if(e.target.closest(".favorite-btn") || e.target.closest(".buy-inline")) return;
       openTopup(card.dataset.id);
     });
-    card.addEventListener("keydown", (e)=> { if(e.key === "Enter") openTopup(card.dataset.id); });
   });
-  $$(".buy-inline").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); openTopup(b.dataset.id); }));
+  root.querySelectorAll(".buy-inline").forEach(btn => btn.addEventListener("click", e => {
+    e.stopPropagation(); openTopup(btn.dataset.id);
+  }));
 }
-
+function initCatalogFilters(){
+  $("#gameFilters")?.addEventListener("click", e => {
+    const btn = e.target.closest("[data-filter]");
+    if(!btn) return;
+    activeGameFilter = btn.dataset.filter;
+    $("#gameFilters .filter-chip").forEach(chip => chip.classList.toggle("active", chip === btn));
+    renderGames();
+  });
+  $("#gameStatusFilter")?.addEventListener("change", e => {
+    activeGameStatus = e.target.value;
+    renderGames();
+  });
+}
 /* ===== Search ===== */
 function initSearch(){
-  const input = $("#searchInput");
-  if(!input) return;
-  input.addEventListener("input", function(){
-    const q = this.value.trim().toLowerCase();
-    if(!q) return renderGames();
-    const filtered = GAMES.filter(g => g.name.toLowerCase().includes(q));
-    renderGames(filtered);
-  });
+  $("#searchInput")?.addEventListener("input", renderGames);
 }
 
 /* ===== Overlay, sidebar helpers ===== */
@@ -859,6 +929,7 @@ function closeHistoryPanel(){
 document.addEventListener("DOMContentLoaded", ()=>{
   renderGames();
   initSearch();
+  initCatalogFilters();
   setupBanner();
   initMusic();
   attachCloseHandlers();

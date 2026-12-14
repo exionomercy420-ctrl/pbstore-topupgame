@@ -222,3 +222,47 @@ footer a{color:#79dfff}
   .faq-list details{padding:0 14px}
   .faq-list summary{font-size:12px}
 }
+
+/* === PB Store catalog filters, game cards & favorites === */
+.catalog-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:20px 0 14px}
+.catalog-heading .section-title{margin:5px 0 3px;font-size:24px;color:#e8f8ff}
+.catalog-subtitle{margin:0;color:#91aabd;font-size:12px}
+.catalog-count{white-space:nowrap;border:1px solid rgba(90,205,255,.2);background:rgba(0,164,255,.08);padding:8px 12px;border-radius:999px;color:#8fe8ff;font-size:12px}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 20px}
+.catalog-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin;min-width:0}
+.filter-chip{white-space:nowrap;border:1px solid rgba(133,192,222,.16);background:rgba(9,31,52,.78);color:#a9c4d6;padding:9px 14px;border-radius:999px;font:600 12px Poppins,sans-serif;cursor:pointer;transition:.2s}
+.filter-chip:hover,.filter-chip.active{color:#001523;background:linear-gradient(100deg,#55d7ff,#9cf1ff);border-color:transparent;box-shadow:0 5px 18px rgba(0,191,255,.17)}
+.filter-chip.favorite-filter.active{background:linear-gradient(100deg,#ff6b9c,#ffc0d5);color:#31051a}
+.catalog-status{flex:0 0 auto;max-width:150px;padding:9px 12px;border-radius:12px;border:1px solid rgba(133,192,222,.18);background:#071c30;color:#c8e8f7}
+.game-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:15px}
+.card-game{position:relative;overflow:hidden;min-width:0;padding:13px 12px 14px;background:linear-gradient(155deg,rgba(12,43,67,.96),rgba(4,18,34,.98));border:1px solid rgba(100,199,245,.13);border-radius:18px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card-game:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#39caff,transparent);opacity:.55}
+.card-game:hover{transform:translateY(-5px);border-color:rgba(65,201,255,.48);box-shadow:0 14px 32px rgba(0,145,220,.13)}
+.favorite-btn{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(1,12,25,.78);color:#b5d0df;cursor:pointer}
+.favorite-btn.is-favorite{color:#ff6b9c;border-color:rgba(255,107,156,.45);background:rgba(90,13,44,.48)}
+.game-art{height:112px;display:flex;align-items:center;justify-content:center;position:relative;margin:-1px -1px 10px;border-radius:13px;background:radial-gradient(circle at 50% 40%,rgba(0,173,255,.2),rgba(0,30,55,.15) 70%);overflow:hidden}
+.game-art img{width:78px;height:78px;border-radius:17px;object-fit:cover;margin:0;box-shadow:0 7px 22px rgba(0,0,0,.28)}
+.game-placeholder{font-size:48px;filter:drop-shadow(0 5px 12px rgba(0,174,255,.25))}
+.game-status{position:absolute;left:7px;bottom:7px;padding:4px 8px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.2px}
+.game-status.live{color:#7df2c2;background:rgba(10,102,73,.32);border:1px solid rgba(71,226,160,.2)}
+.game-status.soon{color:#ffd28a;background:rgba(116,72,9,.32);border:1px solid rgba(255,195,95,.22)}
+.card-game .gname{font-size:13px;line-height:1.4;min-height:36px;margin:0;color:#e7f6ff}
+.game-category{font-size:10px;color:#80a9bf;margin:4px 0 12px}
+.card-game .buy-inline,.card-game .coming-btn{width:100%;min-height:36px;border-radius:10px;font:700 11px Poppins,sans-serif}
+.card-game .coming-btn{border:1px solid rgba(255,190,105,.18);background:rgba(255,190,105,.07);color:#e5bd82;cursor:not-allowed}
+.card-game.is-coming{opacity:.86}
+.empty-games{padding:35px 16px;text-align:center;border:1px dashed rgba(113,194,231,.2);border-radius:16px;color:#9bb7c9}
+.empty-games i{display:block;font-size:28px;color:#55cfff;margin-bottom:10px}
+.empty-games strong,.empty-games span{display:block}
+.empty-games span{font-size:12px;margin-top:5px}
+@media(max-width:700px){
+ .catalog-heading{align-items:center}.catalog-heading .section-title{font-size:21px}
+ .catalog-toolbar{align-items:stretch;flex-direction:column;gap:5px}
+ .catalog-status{max-width:none;width:100%}
+ .catalog-filters{margin-right:-8px}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card-game{padding:10px;border-radius:15px}
+ .game-art{height:100px}
+ .game-art img{width:68px;height:68px}
+ .card-game .gname{font-size:12px}
+}
