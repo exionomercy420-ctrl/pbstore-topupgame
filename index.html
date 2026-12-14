@@ -75,8 +75,26 @@
   </section>
 
   <section id="games" class="game-section">
-    <h3 class="section-title">Game Populer</h3>
+    <div class="catalog-heading">
+      <div><span class="eyebrow">PILIH GAME FAVORITMU</span><h3 class="section-title">Katalog Game</h3><p class="catalog-subtitle">Cari game, saring kategori, atau simpan game favoritmu.</p></div>
+      <div class="catalog-count" id="catalogCount">0 game</div>
+    </div>
+    <div class="catalog-toolbar">
+      <div class="catalog-filters" id="gameFilters" role="group" aria-label="Filter kategori game">
+        <button class="filter-chip active" data-filter="all" type="button">Semua</button>
+        <button class="filter-chip" data-filter="moba" type="button">MOBA</button>
+        <button class="filter-chip" data-filter="battle" type="button">Battle Royale</button>
+        <button class="filter-chip" data-filter="rpg" type="button">RPG</button>
+        <button class="filter-chip" data-filter="sports" type="button">Sports</button>
+        <button class="filter-chip" data-filter="strategy" type="button">Strategi</button>
+        <button class="filter-chip favorite-filter" data-filter="favorites" type="button"><i class="fa-solid fa-heart"></i> Favorit</button>
+      </div>
+      <select id="gameStatusFilter" class="catalog-status" aria-label="Filter status game">
+        <option value="all">Semua status</option><option value="available">Tersedia</option><option value="soon">Segera hadir</option>
+      </select>
+    </div>
     <div id="gameList" class="game-grid" aria-live="polite"></div>
+    <div id="emptyGames" class="empty-games" hidden><i class="fa-solid fa-gamepad"></i><strong>Game tidak ditemukan</strong><span>Coba ubah kata kunci atau filter yang dipilih.</span></div>
   </section>
 
   <section class="why-section" aria-label="Alur pemesanan">
